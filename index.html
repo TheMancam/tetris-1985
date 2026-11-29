@@ -1218,6 +1218,7 @@ const FAST_SWIPE_VX = 0.9; // sideways speed (px/ms) that counts as a fast swipe
 const HARD_VY = 1.0;        // a quick downward flick this fast slams the piece mid-swipe
 const HARD_MIN_DY = 18;     // ...as long as it moved at least this far in the last moment
 const HARD_RELEASE_VY = 0.6;// a flick that ends with this speed on release also slams
+const SWIPE_UP_HOLD = 30;   // px of upward swipe that holds the piece
 
 // Thumb travel per column. Based on the phone's width, not the board's, so making
 // the side boxes bigger doesn't make swipes more sensitive. 0.064 = a little more
@@ -1287,6 +1288,16 @@ touchSurfaceEl.addEventListener("pointermove", e => {
 
   if (gestureMode === null) {
     if (dist < 10) return;
+    // swipe up = hold the piece
+    if (totalDy < 0 && -totalDy >= Math.abs(totalDx) * 1.2) {
+      if (-totalDy >= SWIPE_UP_HOLD) {
+        triggerHold();
+        touchPieceId = -1;     // this swipe is done
+        gestureMode = null;
+        setAxisHud("IDLE");
+      }
+      return;
+    }
     if (totalDy > 0 && totalDy >= Math.abs(totalDx) * 0.85) {
       gestureMode = "VERTICAL";
       softRefX = e.clientX;
